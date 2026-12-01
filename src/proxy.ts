@@ -4,6 +4,8 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
+  // "Try the handoff without an account". Both are off unless PUBLIC_TRY_ENABLED=true.
+  "/try",
   "/api/public(.*)",
   // Extension endpoints authenticate with a Bearer API key inside the route,
   // not a Clerk session — they must bypass Clerk's session protection (and its

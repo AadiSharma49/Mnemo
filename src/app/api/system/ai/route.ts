@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { getOrCreateUser } from "@/lib/api-utils"
 import { complete } from "@/lib/ai/llm"
 import { getLlmConfigForUser } from "@/lib/ai/user-llm"
+import { aiLimitMessage } from "@/lib/rate-limit"
+import { aiEnabled } from "@/lib/ai/mode"
 
 /**
  * GET /api/system/ai
@@ -15,6 +17,11 @@ export async function GET() {
 
   try {
     const user = await getOrCreateUser()
+    if (!aiEnabled()) {
+      return NextResponse.json({ connected: true, provider: "Mnemo", model: "built-in rules (no AI)", lastCheck, available: true })
+    }
+    const limited = await aiLimitMessage(user.id, "check")
+    if (limited) return NextResponse.json({ connected: false, provider, model, lastCheck, available: false, error: limited }, { status: 429 })
     const cfg = await getLlmConfigForUser(user.id)
     provider = cfg.provider
     model = cfg.model

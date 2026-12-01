@@ -43,8 +43,8 @@ export function ExtractReviewButton({
         body: JSON.stringify({ conversationId }),
       })
       if (!res.ok) {
-        const body = await res.text()
-        throw new Error(body || "Extraction failed")
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.error || "Extraction failed")
       }
       const data = await res.json()
       const r = data.result as ExtractionResult
@@ -177,6 +177,12 @@ export function ExtractReviewButton({
 
           {result && (
             <div className="space-y-6 py-4">
+              {result.decisions.length + result.actionItems.length + result.questions.length === 0 && (
+                <p className="rounded-lg border bg-muted p-3 text-sm">
+                  No decisions, tasks or open questions in this chat. That&apos;s normal for study or Q&amp;A chats. To
+                  carry it into another AI, use Prepare handoff instead.
+                </p>
+              )}
               {/* Decisions */}
               <div>
                 <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
@@ -261,7 +267,10 @@ export function ExtractReviewButton({
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button onClick={approveAndSave} disabled={saving}>
+              <Button
+                onClick={approveAndSave}
+                disabled={saving || editedDecisions.length + editedActions.length + editedQuestions.length === 0}
+              >
                 {saving && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
                 Approve & Save
               </Button>

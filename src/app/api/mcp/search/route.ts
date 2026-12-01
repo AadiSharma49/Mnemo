@@ -1,5 +1,6 @@
 import { getUserFromApiKey, corsPreflight, jsonWithCors } from "@/lib/api-auth"
 import { searchDecisions } from "@/lib/search/decisions"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 /**
  * POST /api/mcp/search
@@ -31,6 +32,9 @@ export async function POST(request: Request) {
   if (!query) {
     return jsonWithCors({ error: "query is required" }, { status: 400 })
   }
+
+  const limited = await aiLimitMessage(user.id, "embed")
+  if (limited) return jsonWithCors({ error: limited }, { status: 429 })
 
   try {
     const results = await searchDecisions(user.id, query, {

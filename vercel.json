@@ -1,7 +1,9 @@
 {
   "framework": "nextjs",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run db:deploy && npm run build",
   "installCommand": "npm install",
   "outputDirectory": ".next",
-  "regions": ["iad1"]
+  "regions": [
+    "iad1"
+  ]
 }

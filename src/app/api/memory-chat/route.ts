@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma"
 import { getOrCreateUser } from "@/lib/api-utils"
 import { complete, LlmError } from "@/lib/ai/llm"
 import { getLlmConfigForUser } from "@/lib/ai/user-llm"
+import { aiLimitMessage } from "@/lib/rate-limit"
+import { aiEnabled } from "@/lib/ai/mode"
+import { answerFromRecords } from "@/lib/local/answer"
 
 const SYSTEM_PROMPT = `You are Mnemo, a decision intelligence assistant. Your role is to answer questions about a workspace using ONLY the provided context.
 
@@ -140,6 +143,20 @@ export async function POST(request: Request) {
         relatedQuestions: [],
       })
     }
+
+    if (!aiEnabled()) {
+      const { answer, sources } = answerFromRecords(message, decisions, actionItems, questions)
+      await prisma.chatMessage.createMany({
+        data: [
+          { workspaceId, userId: user.id, role: "user", content: message },
+          { workspaceId, userId: user.id, role: "assistant", content: answer, sources },
+        ],
+      })
+      return NextResponse.json({ answer, sources, relatedQuestions: [] })
+    }
+
+    const limited = await aiLimitMessage(user.id)
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
 
     // Answer with the user's own model (Settings → AI Model), else the server default
     let cfg

@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma"
-import { extractWithConfig } from "@/lib/ai/extraction"
-import { getLlmConfigForUser } from "@/lib/ai/user-llm"
-import { stripImageLinks } from "@/lib/import/image-markdown"
+import { extractChat } from "@/lib/analysis"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 export interface ExtractionCounts {
   decisions: number
@@ -27,9 +26,10 @@ export async function extractAndSave(params: {
   const counts: ExtractionCounts = { decisions: 0, actionItems: 0, questions: 0 }
 
   try {
-    // The model reads text only — swap saved-image links for a plain marker.
-    const plain = stripImageLinks(text)
-    const result = await extractWithConfig(await getLlmConfigForUser(userId), plain)
+    const limited = await aiLimitMessage(userId)
+    if (limited) return { counts, error: limited }
+
+    const result = await extractChat(userId, text)
 
     if (result.decisions?.length) {
       await prisma.decision.createMany({

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId } from "@/lib/api-utils"
 import { scanConflicts } from "@/lib/conflicts/detect"
+import { aiLimitMessage } from "@/lib/rate-limit"
+import { aiEnabled } from "@/lib/ai/mode"
 
 /**
  * POST /api/conflicts/scan
@@ -32,6 +34,13 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Workspace not found" }, { status: 404 })
       }
     }
+
+    if (!aiEnabled()) {
+      return NextResponse.json({ error: "Conflict detection needs AI, which is turned off." }, { status: 400 })
+    }
+
+    const limited = await aiLimitMessage(userId)
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
 
     const result = await scanConflicts(userId, body.workspaceId)
     return NextResponse.json(result)

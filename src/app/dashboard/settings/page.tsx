@@ -3,6 +3,7 @@ import { getOrCreateUser } from "@/lib/api-utils"
 import { ApiKeySettings } from "./api-key-settings"
 import { ProfileSettings } from "./profile-settings"
 import { AiModelSettings } from "./ai-model-settings"
+import { aiEnabled } from "@/lib/ai/mode"
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -29,7 +30,16 @@ export default async function SettingsPage() {
         }}
       />
 
-      <AiModelSettings />
+      {aiEnabled() ? (
+        <AiModelSettings />
+      ) : (
+        <div className="rounded-xl border bg-card p-6">
+          <h3 className="text-lg font-semibold">AI is off</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Mnemo reads your chats with its own built-in rules. Nothing is sent to an AI service.
+          </p>
+        </div>
+      )}
 
       <ApiKeySettings />
 

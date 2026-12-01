@@ -151,4 +151,4 @@ Prisma migrations stored in `prisma/migrations/` (gitignored in production).
 
 To apply schema changes:
 ```bash
-npx prisma db push
+npm run db:deploy

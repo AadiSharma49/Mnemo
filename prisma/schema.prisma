@@ -149,3 +149,12 @@ model ChatMessage {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 }
+
+/// Fixed-window counters that cap how much AI work one user or visitor can trigger.
+model RateLimit {
+  key    String
+  window DateTime
+  count  Int      @default(0)
+
+  @@id([key, window])
+}

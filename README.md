@@ -84,12 +84,9 @@ minimum you need `DATABASE_URL`, both Clerk keys, and `GEMINI_API_KEY`.
 ### 3. Set up the database
 ```bash
 npx prisma generate               # generate the Prisma client
-npx prisma db push                # create the tables
-node scripts/setup-vector.mjs     # enable pgvector + embedding column + HNSW index
+npm run db:deploy                 # create the tables and search index
 ```
-> `scripts/setup-vector.mjs` is required for semantic search and conflict
-> detection — it enables the `vector` extension and creates the index that
-> Prisma can't manage directly.
+> Upgrading a database made with `prisma db push`? See [docs/deploy.md](docs/deploy.md).
 
 ### 4. Run
 ```bash
@@ -106,7 +103,8 @@ npm run dev                       # http://localhost:3000
 | `npm run build` | Production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Lint |
-| `node scripts/setup-vector.mjs` | Enable pgvector + create the embedding index |
+| `npm test` | Run the tests |
+| `npm run db:deploy` | Apply database migrations |
 
 ---
 

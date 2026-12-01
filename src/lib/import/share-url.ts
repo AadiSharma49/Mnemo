@@ -80,7 +80,7 @@ const PROVIDERS: ProviderRule[] = [
   { source: "mistral", label: "Le Chat", hosts: ["chat.mistral.ai"], path: /^\/chat\/[\w-]+\/?$/i },
 ]
 
-export const SUPPORTED_PROVIDER_LABELS = PROVIDERS.map((p) => p.label)
+export const SUPPORTED_PROVIDER_LABELS = [...new Set(PROVIDERS.map((p) => p.label))]
 
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
