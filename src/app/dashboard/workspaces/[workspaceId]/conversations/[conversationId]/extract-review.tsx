@@ -43,8 +43,8 @@ export function ExtractReviewButton({
         body: JSON.stringify({ conversationId }),
       })
       if (!res.ok) {
-        const body = await res.text()
-        throw new Error(body || "Extraction failed")
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.error || "Extraction failed")
       }
       const data = await res.json()
       const r = data.result as ExtractionResult
