@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { fetchWithRetry, isRetryableStatus } from "./fetch-retry"
 import { PROVIDER_PRESETS, type LlmProvider } from "./presets"
+import { aiEnabled, AI_OFF_MESSAGE } from "./mode"
 
 export { PROVIDER_PRESETS, LLM_PROVIDERS, type LlmProvider, type ProviderPreset } from "./presets"
 
@@ -111,6 +112,7 @@ export function validateConfig(cfg: LlmConfig): void {
 }
 
 export async function complete(cfg: LlmConfig, opts: CompleteOptions): Promise<string> {
+  if (!aiEnabled()) throw new LlmError(AI_OFF_MESSAGE, "config")
   validateConfig(cfg)
   switch (cfg.provider) {
     case "gemini":
@@ -125,6 +127,9 @@ export async function complete(cfg: LlmConfig, opts: CompleteOptions): Promise<s
 function failFromResponse(provider: string, status: number, body: string): never {
   if (status === 401 || status === 403) {
     throw new LlmError(`${provider} rejected the API key (HTTP ${status}). Check that it's correct and has access to this model.`, "auth")
+  }
+  if (status === 404) {
+    throw new LlmError(`${provider} doesn't offer this model (HTTP 404). Choose another model in Settings → AI Model.`, "config")
   }
   if (isRetryableStatus(status)) {
     throw new LlmError(`${provider} is busy right now. Please try again in a moment.`, "busy")

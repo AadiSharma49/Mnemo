@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { buildHandoff } from "@/lib/ai/handoff"
-import { getServerDefaultConfig } from "@/lib/ai/user-llm"
+import { handoffChat } from "@/lib/analysis"
 import { LlmError } from "@/lib/ai/llm"
 import { fetchSharedConversation, ShareImportError } from "@/lib/import/share-url"
 import { isPublicTryEnabled, takeTrySlot, TRY_MAX_CHARS } from "@/lib/public-try"
@@ -27,9 +26,8 @@ export async function POST(request: Request) {
   if (text.length > TRY_MAX_CHARS) return fail(tooLong, 413)
 
   try {
-    const cfg = getServerDefaultConfig()
     const visitor = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown"
-    const limited = takeTrySlot(visitor)
+    const limited = await takeTrySlot(visitor)
     if (limited) return fail(limited, 429)
 
     let title = "My chat"
@@ -41,7 +39,7 @@ export async function POST(request: Request) {
       if (content.length > TRY_MAX_CHARS) return fail(tooLong, 413)
     }
 
-    const handoff = await buildHandoff(cfg, content)
+    const { handoff } = await handoffChat(null, content)
     return NextResponse.json({ title, handoff }, { headers: { "Cache-Control": "no-store" } })
   } catch (err) {
     if (err instanceof ShareImportError) return fail(err.message, err.status)

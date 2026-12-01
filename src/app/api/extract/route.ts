@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId } from "@/lib/api-utils"
-import { extractWithConfig, type ExtractionResult } from "@/lib/ai/extraction"
-import { getLlmConfigForUser } from "@/lib/ai/user-llm"
+import type { ExtractionResult } from "@/lib/ai/extraction"
+import { extractChat } from "@/lib/analysis"
 import { LlmError } from "@/lib/ai/llm"
-import { stripImageLinks } from "@/lib/import/image-markdown"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 // Long chats are read in several model calls.
 export const maxDuration = 300
@@ -34,11 +34,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 })
     }
 
-    // Run extraction on the user's own model (Settings → AI Model), else the server default
+    const limited = await aiLimitMessage(userId)
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
+
+    // Built-in rules, or the user's model when AI is on
     let result: ExtractionResult
     try {
-      const cfg = await getLlmConfigForUser(userId)
-      result = await extractWithConfig(cfg, stripImageLinks(conversation.content))
+      result = await extractChat(userId, conversation.content)
     } catch (err) {
       const message = err instanceof Error ? err.message : "Extraction failed"
       console.error("[extract] Error:", message)

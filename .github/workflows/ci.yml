@@ -27,3 +27,30 @@ jobs:
       - name: Lint
         # no-explicit-any is tracked as a warning until the legacy `as any` route casts are removed
         run: npx eslint . --rule "@typescript-eslint/no-explicit-any: warn"
+
+      - name: Test
+        run: npm test
+
+  # Builds an empty database from the migrations and checks it matches the schema.
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:deploy
+      - name: Schema matches migrations
+        run: node scripts/ci/check-migrations.mjs

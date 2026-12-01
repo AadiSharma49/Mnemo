@@ -25,8 +25,8 @@ npm install
 cp .env.example .env
 #    then fill in every value (see the table below)
 
-# 3. Push the Prisma schema to your database
-npx prisma db push
+# 3. Create the database tables
+npm run db:deploy
 
 # 4. Start the dev server
 npm run dev
@@ -114,14 +114,14 @@ never call an AI API directly from a route handler.
 - **Errors:** Return JSON `{ error: "..." }` with an appropriate status code.
   Log server-side with a `[context]` prefix; never leak stack traces to clients.
 - **Database:** Change the schema in `prisma/schema.prisma`, then run
-  `npx prisma db push` (dev). Regenerate the client with `npx prisma generate`.
+  add a migration (see [docs/deploy.md](docs/deploy.md)) and run `npx prisma generate`.
 
 ---
 
 ## Before You Open a Pull Request
 
 1. `npm run lint` — no errors.
-2. `npm run build` — must pass (it runs `prisma generate` first).
+2. `npm test` and `npm run build` — must pass.
 3. Keep PRs focused; write a clear description of **what** changed and **why**.
 4. Update `README.md` / docs if you changed behavior or setup.
 

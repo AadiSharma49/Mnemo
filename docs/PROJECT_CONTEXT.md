@@ -97,7 +97,7 @@ persistence, browser extension (capture → extract → save end-to-end).
 `GEMINI_API_KEY`.
 
 ## 10. Run locally
-`npm install` → `cp .env.example .env` (fill values) → `npx prisma db push` →
+`npm install` → `cp .env.example .env` (fill values) → `npm run db:deploy` →
 `npm run dev` → http://localhost:3000.
 
 ## 11. Suggested next steps

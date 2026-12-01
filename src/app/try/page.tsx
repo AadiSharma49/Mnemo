@@ -5,6 +5,7 @@ import { LogoMark } from "@/components/brand/logo"
 import { APP_NAME } from "@/lib/constants"
 import { isPublicTryEnabled } from "@/lib/public-try"
 import { TryHandoff } from "./try-handoff"
+import { aiEnabled } from "@/lib/ai/mode"
 
 // The on/off switch is read when the page is requested, not when the app is built.
 export const dynamic = "force-dynamic"
@@ -30,7 +31,7 @@ export default function TryPage() {
           check every point first. No account needed.
         </p>
       </div>
-      <TryHandoff />
+      <TryHandoff usesAi={aiEnabled()} />
     </main>
   )
 }

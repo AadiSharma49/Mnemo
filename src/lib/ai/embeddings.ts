@@ -1,4 +1,5 @@
 import { fetchWithRetry } from "./fetch-retry"
+import { aiEnabled, AI_OFF_MESSAGE } from "./mode"
 
 /**
  * Text embeddings via Google's `gemini-embedding-001` model, cut to 768 dimensions,
@@ -9,6 +10,8 @@ const EMBED_MODEL = "gemini-embedding-001"
 export const EMBED_DIM = 768
 
 export async function embedText(text: string): Promise<number[]> {
+  if (!aiEnabled()) throw new Error(AI_OFF_MESSAGE)
+
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured.")

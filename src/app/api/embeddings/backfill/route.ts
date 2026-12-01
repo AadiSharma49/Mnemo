@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId } from "@/lib/api-utils"
 import { embedText, toVectorLiteral } from "@/lib/ai/embeddings"
+import { aiLimitMessage } from "@/lib/rate-limit"
+import { aiEnabled } from "@/lib/ai/mode"
 
 /**
  * Generates semantic-search embeddings for the user's decisions.
@@ -24,6 +26,8 @@ export async function GET() {
     )) as Array<{ total: number; embedded: number }>
 
     const total = row?.total ?? 0
+    // Word search needs no index.
+    if (!aiEnabled()) return NextResponse.json({ total, embedded: total, remaining: 0, aiEnabled: false })
     const embedded = row?.embedded ?? 0
     return NextResponse.json({ total, embedded, remaining: total - embedded })
   } catch (error) {
@@ -35,6 +39,11 @@ export async function GET() {
 export async function POST() {
   try {
     const userId = await getCurrentUserId()
+
+    if (!aiEnabled()) return NextResponse.json({ embedded: 0, remaining: 0 })
+
+    const limited = await aiLimitMessage(userId, "embed")
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
 
     const rows = (await prisma.$queryRawUnsafe(
       `SELECT id, title, summary FROM "Decision"

@@ -15,8 +15,6 @@ build/
 # TypeScript
 *.tsbuildinfo
 
-# Prisma
-prisma/migrations/
 
 # Environment — real secrets are ignored; .env.example stays committed as a template
 .env

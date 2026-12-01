@@ -27,6 +27,8 @@ Rules:
 - Each point is one self-contained sentence or two, understandable without the conversation.
 - "quote" is copied character for character from the conversation, under 200 characters, and supports the point.
 - If something changed during the conversation, report only the final position.
+- Study or Q&A chats have few decisions. For them, goal is what the user is learning or asking about, and state
+  gets one point for EACH topic or question covered, including the answer reached.
 - Do not invent anything. Fewer accurate points are better than many weak ones.
 - Return ONLY JSON: {"points":[{"section":"decision","text":"...","quote":"..."}]}`
 

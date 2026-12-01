@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getCurrentUserId } from "@/lib/api-utils"
 import { searchDecisions } from "@/lib/search/decisions"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 /**
  * POST /api/search/semantic
@@ -26,6 +27,9 @@ export async function POST(request: Request) {
     if (!query) {
       return NextResponse.json({ error: "query is required" }, { status: 400 })
     }
+
+    const limited = await aiLimitMessage(userId, "embed")
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
 
     const results = await searchDecisions(userId, query, { workspaceId: body.workspaceId })
     return NextResponse.json({ results })

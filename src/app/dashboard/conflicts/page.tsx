@@ -36,7 +36,7 @@ const SEVERITY_STYLES: Record<Severity, { label: string; badge: string; ring: st
 }
 
 export default function ConflictsPage() {
-  const [status, setStatus] = React.useState<{ total: number; embedded: number; remaining: number } | null>(null)
+  const [status, setStatus] = React.useState<{ total: number; embedded: number; remaining: number; aiEnabled?: boolean } | null>(null)
   const [indexing, setIndexing] = React.useState(false)
   const [scanning, setScanning] = React.useState(false)
   const [scanned, setScanned] = React.useState(false)
@@ -102,6 +102,17 @@ export default function ConflictsPage() {
 
   const needsIndexing = status && status.remaining > 0
   const notEnough = status && status.embedded < 2
+
+  if (status?.aiEnabled === false) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-xl border bg-card p-6">
+        <h1 className="text-lg font-semibold">Conflict detection is off</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Telling whether two decisions contradict each other needs AI, which is turned off.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">

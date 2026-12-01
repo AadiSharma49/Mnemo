@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserId } from "@/lib/api-utils"
-import { buildHandoff } from "@/lib/ai/handoff"
-import { getLlmConfigForUser } from "@/lib/ai/user-llm"
-import { LlmError, PROVIDER_PRESETS } from "@/lib/ai/llm"
+import { LlmError } from "@/lib/ai/llm"
+import { handoffChat } from "@/lib/analysis"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 // Long chats are read in several model calls.
 export const maxDuration = 300
@@ -24,9 +24,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ co
     })
     if (!conversation) return NextResponse.json({ error: "Conversation not found" }, { status: 404 })
 
-    const cfg = await getLlmConfigForUser(userId)
-    const handoff = await buildHandoff(cfg, conversation.content)
-    return NextResponse.json({ handoff, model: `${PROVIDER_PRESETS[cfg.provider].label} · ${cfg.model}` })
+    const limited = await aiLimitMessage(userId)
+    if (limited) return NextResponse.json({ error: limited }, { status: 429 })
+
+    const { handoff, writtenBy } = await handoffChat(userId, conversation.content)
+    return NextResponse.json({ handoff, model: writtenBy })
   } catch (err) {
     console.error("[handoff] Error:", err instanceof Error ? err.message : err)
     // Config/auth/busy errors are written for the user — show them; hide anything else.

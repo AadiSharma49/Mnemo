@@ -4,6 +4,7 @@ import { getOrCreateUser } from "@/lib/api-utils"
 import { decryptSecret } from "@/lib/crypto"
 import { getServerDefaultConfig } from "@/lib/ai/user-llm"
 import { LLM_PROVIDERS, PROVIDER_PRESETS, LlmError, complete, type LlmConfig, type LlmProvider } from "@/lib/ai/llm"
+import { aiLimitMessage } from "@/lib/rate-limit"
 
 /**
  * POST /api/user/ai-settings/test
@@ -26,6 +27,9 @@ export async function POST(request: Request) {
   } catch {
     /* empty body = test current settings */
   }
+
+  const limited = await aiLimitMessage(userId, "check")
+  if (limited) return NextResponse.json({ ok: false, error: limited }, { status: 200 })
 
   try {
     let cfg: LlmConfig

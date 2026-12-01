@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { HandoffReview } from "@/components/handoff/handoff-review"
 import type { Handoff } from "@/lib/export/handoff"
 
-export function TryHandoff() {
+export function TryHandoff({ usesAi }: { usesAi: boolean }) {
   const [input, setInput] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState("")
@@ -50,8 +50,10 @@ export function TryHandoff() {
           {busy ? "Reading the chat…" : "Make my handoff"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Your chat is sent to an AI provider to write the briefing, and Mnemo doesn&apos;t save it. Don&apos;t paste
-          anything confidential. ChatGPT and Gemini share links work; for Claude, paste the text.
+          {usesAi
+            ? "Your chat is sent to an AI provider to write the briefing, and Mnemo doesn't save it."
+            : "Mnemo reads your chat itself, without sending it to an AI service, and doesn't save it."}{" "}
+          Don&apos;t paste anything confidential. ChatGPT and Gemini share links work; for Claude, paste the text.
         </p>
       </form>
 
