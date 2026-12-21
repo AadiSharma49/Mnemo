@@ -54,7 +54,7 @@ export default async function WorkspaceDetailPage({
   return (
     <div className="space-y-10">
       {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-5">
         <div className="flex items-start gap-4 min-w-0">
           <Link
             href="/dashboard/workspaces"
@@ -71,7 +71,7 @@ export default async function WorkspaceDetailPage({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <ImportConversationButton workspaceId={workspace.id} />
           <CreateDecisionButton workspaceId={workspace.id} />
           <CreateActionItemButton workspaceId={workspace.id} />
