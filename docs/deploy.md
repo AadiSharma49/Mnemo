@@ -12,7 +12,17 @@ Copy `.env.example` and set real values. Production also needs:
 ## Database
 
 Schema changes are versioned in `prisma/migrations/` and applied with
-`npm run db:deploy`. Vercel runs it before every production build.
+`npm run db:deploy`. The deploy does **not** run it: a build that can't reach the
+database would block the whole site. Run it yourself from your computer (it
+uses the `DATABASE_URL` in `.env`) **before** deploying a change that adds a
+migration:
+
+```bash
+npm run db:deploy
+```
+
+To run it automatically instead, add `npm run db:deploy &&` back to
+`buildCommand` in `vercel.json`, or run it from CI with a `DATABASE_URL` secret.
 
 **New, empty database:** nothing extra to do.
 
