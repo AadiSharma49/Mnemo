@@ -10,6 +10,20 @@ const nextConfig: NextConfig = {
     // Windows paging file (os error 1455). Trade slower cold starts for stability.
     turbopackFileSystemCacheForDev: false,
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+    ]
+  },
   images: {
     remotePatterns: [
       {

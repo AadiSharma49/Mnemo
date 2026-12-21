@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { getOrCreateUser } from "@/lib/api-utils"
 import { ApiKeySettings } from "./api-key-settings"
 import { ProfileSettings } from "./profile-settings"
+import { DeleteAccount } from "./delete-account"
 import { AiModelSettings } from "./ai-model-settings"
 import { aiEnabled } from "@/lib/ai/mode"
 
@@ -49,6 +50,8 @@ export default async function SettingsPage() {
           Configure your notification preferences.
         </p>
       </div>
+
+      <DeleteAccount email={user.email} />
     </div>
   )
 }

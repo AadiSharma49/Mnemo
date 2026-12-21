@@ -31,7 +31,6 @@ export async function getOrCreateUser(): Promise<{
   let dbUser = await prisma.user.findUnique({ where: { clerkId } })
 
   if (dbUser) {
-    console.log(`[auth] Existing user: ${clerkId}`)
     return {
       id: dbUser.id,
       clerkId: dbUser.clerkId,
@@ -68,7 +67,7 @@ export async function getOrCreateUser(): Promise<{
     },
   })
 
-  console.log(`[auth] Created user: ${clerkId} (${primaryEmail})`)
+  console.log(`[auth] Created user: ${clerkId}`)
   return {
     id: dbUser.id,
     clerkId: dbUser.clerkId,
