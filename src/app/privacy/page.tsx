@@ -61,8 +61,10 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>To provide the core service: storing, extracting from, and searching your captures.</li>
             <li>
-              To generate AI extractions and semantic-search embeddings, captured text is sent to
-              our AI provider (Google&rsquo;s Gemini API) for processing.
+              When AI features are turned on, captured text is sent to an AI provider to generate
+              extractions and semantic-search embeddings: the provider you choose in Settings, or
+              the one the host configured (Google&rsquo;s Gemini API by default). With AI turned
+              off, nothing is sent to an AI provider.
             </li>
             <li>We do not sell your data, and we do not use it for advertising.</li>
           </ul>
@@ -70,7 +72,9 @@ export default function PrivacyPolicyPage() {
 
         <Section title="Where your data is stored">
           <p>
-            Your data is stored in a PostgreSQL database associated with your Mnemo instance.
+            Your data is stored in a PostgreSQL database run by whoever hosts your Mnemo instance
+            (a managed provider such as Neon on the hosted service; your own server if you
+            self-host). Sign-in is handled by Clerk.
             API keys are stored only as one-way hashes — the plaintext key is shown to you once at
             generation time and cannot be recovered by us.
           </p>

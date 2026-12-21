@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: "Is my data private?",
-    a: "Yes. Your conversations and extracted data are stored in your own PostgreSQL database. We do not train on your data or share it with third parties."
+    a: "Your chats are stored in a PostgreSQL database, only you can see your own data, and we don't sell it, use it for advertising, or train models on it. Some services do handle it: our hosting and database providers store it, Clerk handles sign-in, and when AI extraction is turned on your chat text is sent to the AI provider that is configured (by you in Settings, or by the host). Don't import anything you wouldn't be comfortable sending to those services. If you self-host Mnemo, the database is your own."
   },
   {
     q: "Do I need to install anything?",

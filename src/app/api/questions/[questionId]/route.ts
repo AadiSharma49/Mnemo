@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { checkFields, QUESTION_STATUSES } from "@/lib/validate"
 import { getCurrentUserId } from "@/lib/api-utils"
 
 export async function PATCH(
@@ -13,6 +14,9 @@ export async function PATCH(
     try { body = await request.json() } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
     }
+
+    const invalid = checkFields(body, { question: { text: 2000 }, status: { oneOf: QUESTION_STATUSES } })
+    if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
 
     const existing = await prisma.question.findFirst({ where: { id: questionId, userId } })
     if (!existing) return NextResponse.json({ error: "Question not found" }, { status: 404 })

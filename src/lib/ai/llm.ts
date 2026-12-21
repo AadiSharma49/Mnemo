@@ -1,6 +1,7 @@
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { fetchWithRetry, isRetryableStatus } from "./fetch-retry"
+import { isPrivateAddress } from "@/lib/net-safety"
 import { PROVIDER_PRESETS, type LlmProvider } from "./presets"
 import { aiEnabled, AI_OFF_MESSAGE } from "./mode"
 
@@ -45,24 +46,6 @@ export class LlmError extends Error {
 }
 
 /* ── Base-URL safety (SSRF) ─────────────────────────────────────────────── */
-
-function isPrivateAddress(ip: string): boolean {
-  const v = ip.toLowerCase()
-  if (v === "::1" || v === "::" || v.startsWith("fe80") || v.startsWith("fc") || v.startsWith("fd")) return true
-  const mapped = v.startsWith("::ffff:") ? v.slice(7) : v
-  const parts = mapped.split(".").map(Number)
-  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return false
-  const [a, b] = parts
-  return (
-    a === 10 ||
-    a === 127 ||
-    a === 0 ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    (a === 100 && b >= 64 && b <= 127)
-  )
-}
 
 const isHosted = () => process.env.NODE_ENV === "production" && process.env.ALLOW_PRIVATE_AI_URLS !== "true"
 
@@ -139,8 +122,14 @@ function failFromResponse(provider: string, status: number, body: string): never
 
 async function send(provider: string, url: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetchWithRetry(url, { ...init, signal: AbortSignal.timeout(90_000) })
-  } catch {
+    // Redirects are not followed: a checked address must not be able to bounce us to an internal one.
+    const res = await fetchWithRetry(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(90_000) })
+    if (res.status >= 300 && res.status < 400) {
+      throw new LlmError(`${provider} redirected the request, which isn't allowed. Use the final URL as the base URL.`, "config")
+    }
+    return res
+  } catch (err) {
+    if (err instanceof LlmError) throw err
     throw new LlmError(`Couldn't reach ${provider}. Check the URL and your connection.`, "network")
   }
 }

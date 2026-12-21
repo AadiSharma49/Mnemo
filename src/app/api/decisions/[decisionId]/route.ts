@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { checkFields, DECISION_STATUSES } from "@/lib/validate"
 import { getCurrentUserId } from "@/lib/api-utils"
 
 export async function GET(
@@ -39,6 +40,14 @@ export async function PATCH(
     try { body = await request.json() } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
     }
+
+    const invalid = checkFields(body, {
+      title: { text: 300 },
+      summary: { text: 5000 },
+      status: { oneOf: DECISION_STATUSES },
+      confidence: { number: [0, 1] },
+    })
+    if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
 
     const existing = await prisma.decision.findFirst({
       where: { id: decisionId, userId },
