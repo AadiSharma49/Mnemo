@@ -20,6 +20,11 @@ export default function RootError({
         <p className="mt-2 text-sm text-muted-foreground">
           {error.message || "An unexpected error occurred"}
         </p>
+        {error.digest && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Error reference: <code>{error.digest}</code> (search for it in your server logs)
+          </p>
+        )}
       </div>
       <Button variant="outline" onClick={reset}>
         Try again
